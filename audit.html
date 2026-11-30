@@ -269,6 +269,7 @@
 
     /* Pricing tiers */
     .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .pricing-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
     .price-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -301,7 +302,7 @@
     footer a:hover { text-decoration: underline; }
 
     @media (max-width: 900px) {
-      .compare-grid, .grid-3, .grid-2, .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+      .compare-grid, .grid-3, .grid-2, .pricing-grid, .pricing-grid-2 { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
@@ -589,8 +590,8 @@ def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
         <span class="kicker" data-i18n="en">Free trial · No repo access or NDA needed</span>
         <h2 data-i18n="ru">Опишите проблемный модуль простыми словами — пришлю «код-оглавление»</h2>
         <h2 data-i18n="en">Describe your messy module in plain words — get back its "table-of-contents code"</h2>
-        <p data-i18n="ru">Напишите мне в Telegram <strong>5–7 предложений</strong> о том, как устроена ваша программа или один крупный модуль, который сейчас тяжело развивать. <strong>В течение 24 часов я вручную</strong> (не автоматическим ботом) верну вам эскиз его «кода-оглавления» по канону + <strong>2–3 главных архитектурных риска</strong>, которые я бы проверил в первую очередь.</p>
-        <p data-i18n="en">Send me <strong>5–7 sentences</strong> on Telegram describing your app or a core module that has become hard to change. <strong>Within 24 hours I will personally</strong> (not an automated widget) reply with its canon "table-of-contents code" skeleton + <strong>2–3 key architectural risks</strong> I would inspect first.</p>
+        <p data-i18n="ru">Напишите мне в Telegram <strong>5–7 предложений</strong> о том, как устроена ваша программа или один крупный модуль, который сейчас тяжело развивать. <strong>В течение 24 часов я прогоню описание через свой канон архитектурных правил и ограничений</strong>, выверю границы и верну вам формулу — эскиз «кода-оглавления» + <strong>2–3 главных архитектурных риска</strong>, которые я бы проверил в первую очередь.</p>
+        <p data-i18n="en">Send me <strong>5–7 sentences</strong> on Telegram describing your app or a core module that has become hard to change. <strong>Within 24 hours I will run your description through my canon of architectural rules and constraints</strong>, verify module boundaries, and send back a "table-of-contents code" skeleton + <strong>2–3 key architectural risks</strong> I would inspect first.</p>
         <p data-i18n="ru">Так вы заранее видите мой стиль мышления именно на вашей задаче — и спокойно решаете, нужен ли вам полноценный аудит.</p>
         <p data-i18n="en">You see how I think on your exact problem upfront — with zero obligation.</p>
         <div class="actions" style="margin-top: 6px;">
@@ -617,26 +618,26 @@ def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
           <h3 data-i18n="en">Trial "table-of-contents" sketch</h3>
           <div class="price-tag" data-i18n="ru">0 ₽</div>
           <div class="price-tag" data-i18n="en">Free</div>
-          <p data-i18n="ru">По короткому текстовому описанию модуля — без доступа к репозиторию и NDA.</p>
-          <p data-i18n="en">Based on a short plain-text description of one module — no repo access required.</p>
+          <p data-i18n="ru">Прогон описания вашего модуля через канон правил — без доступа к репозиторию и NDA.</p>
+          <p data-i18n="en">Run a plain-text description of one module through the canon — no repo access required.</p>
           <ul data-i18n="ru">
             <li>Эскиз «кода-оглавления» по канону</li>
-            <li>2–3 ключевых вопроса и риска по границам</li>
+            <li>2–3 ключевых риска по границам и состоянию</li>
           </ul>
           <ul data-i18n="en">
             <li>Canon "table-of-contents" code sketch</li>
-            <li>2–3 critical boundary questions &amp; risks</li>
+            <li>2–3 critical boundary &amp; state risks</li>
           </ul>
         </article>
 
         <article class="price-card featured">
           <span class="price-meta" data-i18n="ru">Компактный формат · 1–2 дня</span>
           <span class="price-meta" data-i18n="en">Compact scope · 1–2 days</span>
-          <h3 data-i18n="ru">Точечный разбор модуля / MVP</h3>
-          <h3 data-i18n="en">Focused module / MVP review</h3>
-          <div class="price-tag" data-i18n="ru">от 15 000 ₽</div>
-          <div class="price-tag" data-i18n="en">from $200</div>
-          <p data-i18n="ru">Для небольшого сервиса, Telegram-бота, RAG-пайплайна или одного проблемного узла.</p>
+          <h3 data-i18n="ru">Разбор модуля или программы</h3>
+          <h3 data-i18n="en">Module or app review</h3>
+          <div class="price-tag" data-i18n="ru">от 10 000 ₽</div>
+          <div class="price-tag" data-i18n="en">from $130</div>
+          <p data-i18n="ru">Для небольшого сервиса, Telegram-бота, RAG-пайплайна или одного проблемного модуля.</p>
           <p data-i18n="en">Ideal for a small service, bot, RAG pipeline, or one high-pain module.</p>
           <ul data-i18n="ru">
             <li>Карта главных узких мест в коде</li>
@@ -653,10 +654,10 @@ def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
         <article class="price-card">
           <span class="price-meta" data-i18n="ru">Полный аудит · 3–5 дней</span>
           <span class="price-meta" data-i18n="en">Full audit · 3–5 days</span>
-          <h3 data-i18n="ru">Сквозной аудит архитектуры</h3>
-          <h3 data-i18n="en">Full backend architecture audit</h3>
-          <div class="price-tag" data-i18n="ru">от 35 000 ₽</div>
-          <div class="price-tag" data-i18n="en">from $450</div>
+          <h3 data-i18n="ru">Сквозной аудит среднего/большого проекта</h3>
+          <h3 data-i18n="en">Full audit of a mid/large project</h3>
+          <div class="price-tag" data-i18n="ru">от 30 000 ₽</div>
+          <div class="price-tag" data-i18n="en">from $400</div>
           <p data-i18n="ru">Для растущего продукта с несколькими модулями, очередями, БД и ИИ-слоем.</p>
           <p data-i18n="en">For a growing backend with multiple modules, queues, DB state, and AI layers.</p>
           <ul data-i18n="ru">
@@ -668,6 +669,50 @@ def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
             <li>Full prioritized risk register (P0 / P1 / P2) with file refs</li>
             <li>CI architectural lock test blueprint</li>
             <li>Step-by-step stabilization roadmap + 60-min team session</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="pricing-grid-2">
+        <article class="price-card">
+          <span class="price-meta" data-i18n="ru">Разработка по канону</span>
+          <span class="price-meta" data-i18n="en">Build from scratch</span>
+          <h3 data-i18n="ru">Написание поддерживаемого проекта с нуля</h3>
+          <h3 data-i18n="en">Maintainable backend / AI system from scratch</h3>
+          <div class="price-tag" data-i18n="ru">от 50 000 ₽</div>
+          <div class="price-tag" data-i18n="en">from $650</div>
+          <p data-i18n="ru">Проектирование и реализация сервиса сразу в строгих рамках — чтобы его не пришлось переписывать через полгода.</p>
+          <p data-i18n="en">Designed and built with strict boundaries from day one so you won't need a rewrite six months later.</p>
+          <ul data-i18n="ru">
+            <li>Спецификация, явная машина состояний и чистые границы слоёв</li>
+            <li>Автотесты-замки, CI и документация для вашей команды</li>
+            <li>ИИ-слой (если нужен) через единый шлюз с Human-in-the-Loop</li>
+          </ul>
+          <ul data-i18n="en">
+            <li>Explicit spec, clean state model, and strict module boundaries</li>
+            <li>Automated CI locks and clear documentation for your team</li>
+            <li>Optional AI/RAG layer via unified gateway with Human-in-the-Loop</li>
+          </ul>
+        </article>
+
+        <article class="price-card featured">
+          <span class="price-meta" data-i18n="ru">Быстрый запуск · Под ключ</span>
+          <span class="price-meta" data-i18n="en">Fast launch · Turnkey</span>
+          <h3 data-i18n="ru">Проект под ключ из моих готовых шаблонов</h3>
+          <h3 data-i18n="en">Turnkey deployment from proven templates</h3>
+          <div class="price-tag" data-i18n="ru">По объёму адаптации</div>
+          <div class="price-tag" data-i18n="en">Scoped to customization</div>
+          <p data-i18n="ru">Адаптация и развёртывание проверенных архитектурных платформ под ваш контур — быстрее и дешевле разработки с нуля:</p>
+          <p data-i18n="en">Adapting and deploying battle-tested platforms to your workflow — faster and more cost-effective than building from scratch:</p>
+          <ul data-i18n="ru">
+            <li><strong>core36</strong> — автоматизация процессов и управление обязательствами на производстве</li>
+            <li><strong>Influencer Gate</strong> — ведение воронки инфлюенсеров и контроль этапов работы с блогерами</li>
+            <li><strong>ZOV</strong> — безоператорное предприятие (каркас агентов, HITL), транскрибация и RAG-поиск по медиабазе</li>
+          </ul>
+          <ul data-i18n="en">
+            <li><strong>core36</strong> — enterprise &amp; manufacturing process automation and commitment tracking</li>
+            <li><strong>Influencer Gate</strong> — influencer outreach pipeline and collaboration workflow management</li>
+            <li><strong>ZOV</strong> — zero-operator venture framework (agent orchestration, HITL), transcription &amp; video/media RAG search</li>
           </ul>
         </article>
       </div>
