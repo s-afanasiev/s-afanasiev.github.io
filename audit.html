@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Архитектурный аудит AI-сгенерированных систем · Сергей Афанасьев</title>
+  <meta name="description" content="Независимый архитектурный аудит бэкенда, написанного с ИИ или в спешке: границы модулей, состояния, честность тестов и автоматические замки. Бесплатная проба: код-оглавление за 24 часа." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14v8h10v12H4z' fill='%23ff8a1f'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f1216;
+      --surface: #171b21;
+      --surface-2: #1d232b;
+      --code-bg: #11151b;
+      --border: #262d36;
+      --text: #e8ebf0;
+      --muted: #9aa3b0;
+      --accent: #ff8a1f;
+      --good: #34d399;
+      --bad: #f87171;
+      --chip: #212731;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --surface-2: #f8f9fb;
+        --code-bg: #f1f3f6;
+        --border: #e2e5ea;
+        --text: #171a1f;
+        --muted: #5f6672;
+        --accent: #d9650a;
+        --good: #059669;
+        --bad: #dc2626;
+        --chip: #eef0f3;
+        color-scheme: light;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
+
+    html[data-lang="ru"] [data-i18n="en"] { display: none !important; }
+    html[data-lang="en"] [data-i18n="ru"] { display: none !important; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+    .handle {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .nav-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 500; }
+    .nav-links a:hover, .nav-links a.current { color: var(--text); }
+    .lang-toggle {
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      background: var(--surface);
+    }
+    .lang-toggle button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font: 600 12px/1 system-ui, sans-serif;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-toggle button.active { background: var(--accent); color: #111; }
+
+    /* Hero */
+    header.hero { margin-bottom: 48px; }
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.03em;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(28px, 4.4vw, 42px);
+      line-height: 1.14;
+      max-width: 860px;
+    }
+    .lead { max-width: 780px; margin: 0 0 12px; color: var(--text); font-size: 18px; font-weight: 500; }
+    .intro { max-width: 780px; margin: 0; color: var(--muted); font-size: 16px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .btn:hover { border-color: var(--accent); }
+
+    /* Sections */
+    section { margin-bottom: 56px; }
+    .section-head { margin-bottom: 20px; }
+    .section-title { margin: 0 0 6px; font-size: 25px; line-height: 1.22; }
+    .section-sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 800px; }
+
+    /* Grid cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .box h3 { margin: 0 0 8px; font-size: 17px; line-height: 1.3; }
+    .box p { margin: 0; font-size: 14px; color: var(--muted); }
+    .box ul { margin: 8px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+    .box li { margin-bottom: 6px; }
+    .kicker {
+      display: inline-block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+    }
+
+    /* Before / After code comparison */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .code-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .code-panel.before { border-top: 3px solid var(--bad); }
+    .code-panel.after { border-top: 3px solid var(--good); }
+    .code-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .code-head strong { font-size: 15px; }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--muted);
+    }
+    .pill.bad { color: var(--bad); }
+    .pill.good { color: var(--good); }
+    pre {
+      margin: 0;
+      padding: 16px 18px;
+      background: var(--code-bg);
+      overflow-x: auto;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+    }
+    .code-notes {
+      padding: 14px 18px;
+      border-top: 1px solid var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .code-notes ul { margin: 6px 0 0; padding-left: 18px; }
+    .code-notes li { margin-bottom: 4px; }
+    .lang-note {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .lang-note strong { color: var(--text); }
+
+    /* Sample risk register table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 680px;
+    }
+    th, td {
+      text-align: left;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: 0; }
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--surface-2);
+    }
+    td { color: var(--muted); }
+    td strong { color: var(--text); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--chip);
+      color: var(--text);
+    }
+
+    /* Free trial CTA box */
+    .trial-box {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: 16px;
+      padding: 26px 28px;
+      display: grid;
+      gap: 12px;
+    }
+    .trial-box h2 { margin: 0; font-size: 24px; line-height: 1.2; }
+    .trial-box p { margin: 0; color: var(--muted); max-width: 780px; }
+    .trial-box p strong { color: var(--text); }
+
+    /* Pricing tiers */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .price-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+    }
+    .price-card.featured { border-color: var(--accent); }
+    .price-tag { font-size: 24px; font-weight: 700; color: var(--text); margin: 2px 0; }
+    .price-meta { font-size: 13px; color: var(--accent); font-weight: 600; }
+    .price-card p { margin: 0; font-size: 14px; color: var(--muted); }
+    .price-card ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; color: var(--muted); }
+    .price-card li { margin-bottom: 5px; }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .compare-grid, .grid-3, .grid-2, .pricing-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="topbar" aria-label="Navigation">
+      <a class="handle" href="index.html">← s-afanasiev</a>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="index.html" data-i18n="ru">Портфолио</a>
+          <a href="index.html" data-i18n="en">Portfolio</a>
+          <a href="#before-after" data-i18n="ru">До / После кода</a>
+          <a href="#before-after" data-i18n="en">Before / After Code</a>
+          <a href="#sample-report" data-i18n="ru">Пример отчёта</a>
+          <a href="#sample-report" data-i18n="en">Sample Report</a>
+          <a href="#pricing" data-i18n="ru">Форматы и цены</a>
+          <a href="#pricing" data-i18n="en">Formats &amp; Pricing</a>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="btn-ru" class="active">RU</button>
+          <button type="button" id="btn-en">EN</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <header class="hero">
+      <p class="eyebrow" data-i18n="ru">Архитектурный аудит бэкенда и AI-систем · Не ИБ-пентест</p>
+      <p class="eyebrow" data-i18n="en">Backend &amp; AI-System Architecture Audit · Not a Pentest</p>
+
+      <h1 data-i18n="ru">Код нагенерировали быстро — теперь страшно его менять?</h1>
+      <h1 data-i18n="en">Your codebase was generated fast — now every change breaks something?</h1>
+
+      <p class="lead" data-i18n="ru">Провожу независимый аудит архитектуры, границ модулей и управляемости состояния. Показываю не 40 общих советов, а 3–5 критических узлов, из-за которых система буксует — и какие автоматические «замки» поставить в CI, чтобы её снова стало безопасно развивать.</p>
+      <p class="lead" data-i18n="en">I run focused architecture audits covering module boundaries, state integrity, and maintainability. Instead of 40 generic tips, you get the 3–5 structural faults slowing your team down — plus exact automated test locks to keep the codebase safe as you ship.</p>
+
+      <div class="actions">
+        <a class="btn primary" href="#free-trial" data-i18n="ru">Бесплатная проба: «код-оглавление» за 24 ч</a>
+        <a class="btn primary" href="#free-trial" data-i18n="en">Free trial: "table-of-contents code" in 24h</a>
+        <a class="btn" href="#before-after" data-i18n="ru">Посмотреть пример До / После</a>
+        <a class="btn" href="#before-after" data-i18n="en">See Before / After example</a>
+      </div>
+    </header>
+
+    <!-- WHY NOT JUST ASK AI -->
+    <section id="why-not-ai">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="ru">«А зачем мне аудит, если я просто прогоню код через ИИ?»</h2>
+        <h2 class="section-title" data-i18n="en">"Why pay for an audit if I can just ask an LLM to review my repo?"</h2>
+        <p class="section-sub" data-i18n="ru">Честный ответ: ИИ отлично ищет локальные мелочи в одном файле, но систематически промахивается там, где ломаются реальные продукты.</p>
+        <p class="section-sub" data-i18n="en">Honest answer: LLMs are great at spotting local issues inside a single file, but systematically miss the structural faults that stall real products.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="box">
+          <span class="kicker" data-i18n="ru">1. Приоритет вместо шума</span>
+          <span class="kicker" data-i18n="en">1. Judgment over noise</span>
+          <h3 data-i18n="ru">3 реальные угрозы вместо 40 равнозначных советов</h3>
+          <h3 data-i18n="en">3 real threats instead of 40 generic suggestions</h3>
+          <p data-i18n="ru">Модель выдаёт простыню рекомендаций в вакууме («добавьте кэш», «отрефакторите класс»). Архитектор отделяет те 3 дефекта, которые остановят разработку через месяц, от 37 вещей, которые вообще не стоит трогать.</p>
+          <p data-i18n="en">An LLM outputs a laundry list in a vacuum. An architect separates the 3 structural issues that will stall your team next month from the 37 things you should leave untouched.</p>
+        </div>
+        <div class="box">
+          <span class="kicker" data-i18n="ru">2. Система целиком</span>
+          <span class="kicker" data-i18n="en">2. Whole-system invariants</span>
+          <h3 data-i18n="ru">Границы слоёв и «невозможные» состояния</h3>
+          <h3 data-i18n="en">Layer boundaries &amp; impossible states</h3>
+          <p data-i18n="ru">ИИ спокойно хвалит код, в котором бизнес-состояния меняются в пяти местах в обход правил, а интеграционные тесты зелёные только потому, что молча пропускаются без живой базы или мокают сами себя.</p>
+          <p data-i18n="en">LLMs routinely praise code where business state is mutated in five places bypassing rules, or where CI is green only because tests mock themselves or silently skip without a live DB.</p>
+        </div>
+        <div class="box">
+          <span class="kicker" data-i18n="ru">3. Архитектурные замки</span>
+          <span class="kicker" data-i18n="en">3. Automated architectural locks</span>
+          <h3 data-i18n="ru">Рельсы, по которым ИИ не сможет сломать код завтра</h3>
+          <h3 data-i18n="en">Guardrails so AI can't break the code tomorrow</h3>
+          <p data-i18n="ru">Вместе с отчётом вы получаете схему конкретных автотестов-замков (на границы модулей, запрет обхода ядра и честность переходов), которые фиксируют порядок на уровне CI.</p>
+          <p data-i18n="en">Alongside the report, you get concrete CI test locks (boundary checks, single-door enforcement, transition invariants) that keep both humans and AI agents inside safe rails.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BEFORE / AFTER CODE COMPARISON -->
+    <section id="before-after">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="ru">Как выглядит разница в коде: «простыня» vs «оглавление книги»</h2>
+        <h2 class="section-title" data-i18n="en">What the difference looks like in code: "wall of logic" vs "book table of contents"</h2>
+        <p class="section-sub" data-i18n="ru">Слева — обычный рабочий код, который часто генерирует ИИ или команда в спешке. Справа — тот же сценарий отмены заказа после применения принципов канона.</p>
+        <p class="section-sub" data-i18n="en">Left: typical working code generated by AI or written under deadline pressure. Right: the exact same order-cancellation flow structured by architectural canon.</p>
+      </div>
+
+      <div class="compare-grid">
+        <!-- BEFORE -->
+        <div class="code-panel before">
+          <div class="code-head">
+            <strong data-i18n="ru">До: всё смешано в одной функции</strong>
+            <strong data-i18n="en">Before: mixed concerns in one handler</strong>
+            <span class="pill bad" data-i18n="ru">Работает, но страшно менять</span>
+            <span class="pill bad" data-i18n="en">Works, but fragile to change</span>
+          </div>
+<pre><code>async def cancel_order(order_id, user_id, reason, db, tg_bot):
+    order = await db.fetchrow(
+        "SELECT * FROM orders WHERE id=$1", order_id
+    )
+    if not order:
+        return {"ok": False, "error": "not found"}
+
+    user = await db.fetchrow(
+        "SELECT * FROM users WHERE id=$1", user_id
+    )
+    if user["role"] != "manager" and order["owner_id"] != user_id:
+        return {"ok": False, "error": "forbidden"}
+
+    if order["status"] in ("shipped", "cancelled"):
+        return {"ok": False, "error": "cannot cancel"}
+
+    if order["status"] == "in_production" and not reason:
+        return {"ok": False, "error": "reason required"}
+
+    # Прямая правка статуса в БД без проверки инвариантов
+    await db.execute(
+        "UPDATE orders SET status='cancelled', reason=$1 WHERE id=$2",
+        reason, order_id,
+    )
+    await db.execute(
+        "INSERT INTO audit(order_id, text) VALUES($1, $2)",
+        order_id, f"cancelled by {user_id}",
+    )
+
+    # Побочный эффект прямо внутри бизнес-функции
+    try:
+        await tg_bot.send_message(
+            order["client_chat_id"], f"Заказ #{order_id} отменён"
+        )
+    except Exception:
+        pass  # ошибка доставки потеряна навсегда
+
+    return {"ok": True}</code></pre>
+          <div class="code-notes">
+            <strong data-i18n="ru">Где здесь скрытые мины:</strong>
+            <strong data-i18n="en">Hidden landmines:</strong>
+            <ul data-i18n="ru">
+              <li>Бизнес-правила нельзя протестировать без живой БД и мока Telegram.</li>
+              <li>Отмена и запись в аудит не в одной транзакции; сбой Telegram молча проглочен.</li>
+              <li>Добавь ещё 2 статуса и согласование — функция превратится в 300 строк <code>if/elif</code>, где ИИ начнёт ломать соседние ветки.</li>
+            </ul>
+            <ul data-i18n="en">
+              <li>Business rules cannot be tested without a live DB and Telegram mocks.</li>
+              <li>Status update and audit insert aren't atomic; delivery failures are silently swallowed.</li>
+              <li>Add two more statuses and an approval step and this becomes a 300-line <code>if/elif</code> maze where AI edits break adjacent paths.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- AFTER -->
+        <div class="code-panel after">
+          <div class="code-head">
+            <strong data-i18n="ru">После канона: читается как оглавление книги</strong>
+            <strong data-i18n="en">After canon: reads like a table of contents</strong>
+            <span class="pill good" data-i18n="ru">Явные границы и замки</span>
+            <span class="pill good" data-i18n="en">Clear boundaries &amp; locks</span>
+          </div>
+<pre><code># 1. Верхний уровень — оглавление сценария (6 строк, без SQL и Telegram)
+def cancel_order(cmd: CancelCmd, store: OrderDoor) -&gt; Outcome:
+    order = store.load(cmd.order_id)
+    decision = transition(order, cmd)            # чистая таблица переходов
+    if isinstance(decision, Refused):
+        return decision
+    check_invariants(decision.after)             # замок инвариантов до записи
+    return store.commit_with_outbox(             # атомарно: версия + outbox
+        decision.event, decision.after, decision.notice
+    )
+
+# 2. Правила — чистая функция без I/O (гоняется 1000+ тестами за 0.1 с)
+ALLOWED_FROM = frozenset({State.DRAFT, State.IN_PRODUCTION})
+
+def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
+    if not can_cancel(cmd.actor, order):
+        return Refused("forbidden")
+    if order.state not in ALLOWED_FROM:
+        return Refused("invalid_state")
+    if order.state is State.IN_PRODUCTION and not cmd.reason:
+        return Refused("reason_required")
+
+    after = replace(order, state=State.CANCELLED, reason=cmd.reason)
+    event = Event("order_cancelled", actor=cmd.actor, reason=cmd.reason)
+    notice = Notice(to=order.client_id, template="order_cancelled")
+    return Applied(event=event, after=after, notice=notice)</code></pre>
+          <div class="code-notes">
+            <strong data-i18n="ru">Что получает команда и бизнес:</strong>
+            <strong data-i18n="en">What the team &amp; business gain:</strong>
+            <ul data-i18n="ru">
+              <li>Новый разработчик или ИИ за 10 секунд читают <code>cancel_order</code> сверху вниз как оглавление.</li>
+              <li>Ядро правил не знает про SQL и Telegram — вся таблица состояний проверяется мгновенно без моков.</li>
+              <li>Уведомление уходит через <code>outbox</code> в той же транзакции — ни одно сообщение не потеряется при сбое сети.</li>
+            </ul>
+            <ul data-i18n="en">
+              <li>Any engineer or AI agent reads <code>cancel_order</code> top-to-bottom in 10 seconds like a table of contents.</li>
+              <li>Rule core has zero SQL/Telegram dependencies — the full state matrix runs in milliseconds without mocks.</li>
+              <li>Notifications land in an <code>outbox</code> in the same transaction — no lost messages on network blips.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="lang-note" data-i18n="ru">
+        <strong>Важно:</strong> пример выше показан на Python, но сам подход полностью <strong>language-agnostic</strong> — те же принципы (границы слоёв, чистая модель переходов, атомарная дверь, автотесты-замки) одинаково работают на TypeScript/Node.js, Go, Java, C# и любом другом бэкенд-стеке.
+      </div>
+      <div class="lang-note" data-i18n="en">
+        <strong>Note:</strong> the example above uses Python, but the approach is completely <strong>language-agnostic</strong> — the same principles (layer boundaries, pure transition tables, atomic storage doors, CI test locks) apply equally to TypeScript/Node.js, Go, Java, C#, or any other backend stack.
+      </div>
+    </section>
+
+    <!-- SAMPLE REPORT -->
+    <section id="sample-report">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="ru">Фрагмент того, что вы получаете на руки (риск-регистр)</h2>
+        <h2 class="section-title" data-i18n="en">Sample deliverable: what you receive in the risk register</h2>
+        <p class="section-sub" data-i18n="ru">Реальный формат итогового документа (обезличенные примеры находок из практики). Каждая строка — конкретное место в коде, риск для продукта и точный шаг исправления.</p>
+        <p class="section-sub" data-i18n="en">Actual format of the audit deliverable (anonymized real-world findings). Every row pinpoints the code location, business impact, and exact fix + CI lock.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="ru">Приоритет</th>
+              <th data-i18n="en">Priority</th>
+              <th data-i18n="ru">Архитектурная находка</th>
+              <th data-i18n="en">Architectural finding</th>
+              <th data-i18n="ru">Чем грозит продукту</th>
+              <th data-i18n="en">Product risk</th>
+              <th data-i18n="ru">Исправление и тест-замок</th>
+              <th data-i18n="en">Fix &amp; CI lock</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>P0</strong></td>
+              <td>
+                <strong data-i18n="ru">Обход единой двери состояния</strong>
+                <strong data-i18n="en">Bypassing the single state door</strong><br />
+                <span data-i18n="ru">Фоновый воркер обновляет статус напрямую в БД мимо бизнес-валидации.</span>
+                <span data-i18n="en">Background worker updates status directly in DB bypassing domain rules.</span>
+              </td>
+              <td data-i18n="ru">Появляются «невозможные» состояния и расхождение между историей и фактическим статусом.</td>
+              <td data-i18n="en">Impossible states appear and audit history diverges from actual record state.</td>
+              <td data-i18n="ru">Закрыть прямой <code>UPDATE</code>; добавить тест-замок, запрещающий импорт таблиц ядра вне двери.</td>
+              <td data-i18n="en">Remove direct <code>UPDATE</code>; add a CI lock test forbidding core table mutations outside the door.</td>
+            </tr>
+            <tr>
+              <td><strong>P0</strong></td>
+              <td>
+                <strong data-i18n="ru">Тихие пропуски тестов в CI</strong>
+                <strong data-i18n="en">Silent test skips in CI</strong><br />
+                <span data-i18n="ru">При недоступности БД/Redis интеграционные тесты делают <code>pytest.skip</code> вместо падения.</span>
+                <span data-i18n="en">When DB/Redis isn't reachable, integration tests silently <code>skip</code> instead of failing.</span>
+              </td>
+              <td data-i18n="ru">Ложное чувство «всё зелёное»: баги миграций и очередей уходят прямо в прод.</td>
+              <td data-i18n="en">False "green CI" illusion: migration and queue regressions ship straight to production.</td>
+              <td data-i18n="ru">Ввести обязательный флаг <code>REQUIRE_INFRA=1</code> в CI; без живых сервисов сборка обязана падать.</td>
+              <td data-i18n="en">Enforce <code>REQUIRE_INFRA=1</code> in CI so builds fail hard instead of skipping when services are down.</td>
+            </tr>
+            <tr>
+              <td><strong>P1</strong></td>
+              <td>
+                <strong data-i18n="ru">Доменная логика протекла в транспорт / ИИ-слой</strong>
+                <strong data-i18n="en">Domain logic leaked into transport / AI layer</strong><br />
+                <span data-i18n="ru">Бот и промпт сами решают бизнес-переходы и меняют данные без подтверждения.</span>
+                <span data-i18n="en">Bot handlers and prompts directly trigger business transitions without validation.</span>
+              </td>
+              <td data-i18n="ru">Смена модели или канала ломает бизнес-логику; ошибка LLM портит реальные данные.</td>
+              <td data-i18n="en">Swapping LLM models or channels breaks domain rules; hallucinations corrupt live state.</td>
+              <td data-i18n="ru">Вынести ИИ в черновики (HITL), изолировать каркас от домена тестом словаря импортов.</td>
+              <td data-i18n="en">Restrict AI to drafts (HITL); enforce framework/domain isolation via an import/vocabulary lock test.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- FREE TRIAL LEAD MAGNET -->
+    <section id="free-trial">
+      <div class="trial-box">
+        <span class="kicker" data-i18n="ru">Бесплатная проба · Без кода и без NDA</span>
+        <span class="kicker" data-i18n="en">Free trial · No repo access or NDA needed</span>
+        <h2 data-i18n="ru">Опишите проблемный модуль простыми словами — пришлю «код-оглавление»</h2>
+        <h2 data-i18n="en">Describe your messy module in plain words — get back its "table-of-contents code"</h2>
+        <p data-i18n="ru">Напишите мне в Telegram <strong>5–7 предложений</strong> о том, как устроена ваша программа или один крупный модуль, который сейчас тяжело развивать. <strong>В течение 24 часов я вручную</strong> (не автоматическим ботом) верну вам эскиз его «кода-оглавления» по канону + <strong>2–3 главных архитектурных риска</strong>, которые я бы проверил в первую очередь.</p>
+        <p data-i18n="en">Send me <strong>5–7 sentences</strong> on Telegram describing your app or a core module that has become hard to change. <strong>Within 24 hours I will personally</strong> (not an automated widget) reply with its canon "table-of-contents code" skeleton + <strong>2–3 key architectural risks</strong> I would inspect first.</p>
+        <p data-i18n="ru">Так вы заранее видите мой стиль мышления именно на вашей задаче — и спокойно решаете, нужен ли вам полноценный аудит.</p>
+        <p data-i18n="en">You see how I think on your exact problem upfront — with zero obligation.</p>
+        <div class="actions" style="margin-top: 6px;">
+          <a class="btn primary" href="https://t.me/afasv" data-i18n="ru">Прислать описание модуля в Telegram (@afasv)</a>
+          <a class="btn primary" href="https://t.me/afasv" data-i18n="en">Send module description on Telegram (@afasv)</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING & FORMATS -->
+    <section id="pricing">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="ru">Гибкие форматы и демократичные цены</h2>
+        <h2 class="section-title" data-i18n="en">Flexible scopes &amp; approachable pricing</h2>
+        <p class="section-sub" data-i18n="ru">Цена зависит от реального объёма кода: для компактного MVP или одного сервиса разбор стоит совсем немного. Всегда фиксируем сумму до старта после 15-минутного знакомства со структурой — без раздутых часовых счетов.</p>
+        <p class="section-sub" data-i18n="en">Pricing scales with actual codebase size — a compact MVP or single service stays very affordable. Always fixed-scope agreed upfront after a 15-minute structure review.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <article class="price-card">
+          <span class="price-meta" data-i18n="ru">Шаг 0 · 24 часа</span>
+          <span class="price-meta" data-i18n="en">Step 0 · 24 hours</span>
+          <h3 data-i18n="ru">Пробный «код-оглавление»</h3>
+          <h3 data-i18n="en">Trial "table-of-contents" sketch</h3>
+          <div class="price-tag" data-i18n="ru">0 ₽</div>
+          <div class="price-tag" data-i18n="en">Free</div>
+          <p data-i18n="ru">По короткому текстовому описанию модуля — без доступа к репозиторию и NDA.</p>
+          <p data-i18n="en">Based on a short plain-text description of one module — no repo access required.</p>
+          <ul data-i18n="ru">
+            <li>Эскиз «кода-оглавления» по канону</li>
+            <li>2–3 ключевых вопроса и риска по границам</li>
+          </ul>
+          <ul data-i18n="en">
+            <li>Canon "table-of-contents" code sketch</li>
+            <li>2–3 critical boundary questions &amp; risks</li>
+          </ul>
+        </article>
+
+        <article class="price-card featured">
+          <span class="price-meta" data-i18n="ru">Компактный формат · 1–2 дня</span>
+          <span class="price-meta" data-i18n="en">Compact scope · 1–2 days</span>
+          <h3 data-i18n="ru">Точечный разбор модуля / MVP</h3>
+          <h3 data-i18n="en">Focused module / MVP review</h3>
+          <div class="price-tag" data-i18n="ru">от 15 000 ₽</div>
+          <div class="price-tag" data-i18n="en">from $200</div>
+          <p data-i18n="ru">Для небольшого сервиса, Telegram-бота, RAG-пайплайна или одного проблемного узла.</p>
+          <p data-i18n="en">Ideal for a small service, bot, RAG pipeline, or one high-pain module.</p>
+          <ul data-i18n="ru">
+            <li>Карта главных узких мест в коде</li>
+            <li>Приоритетный список правок (что чинить первым)</li>
+            <li>30-минутный разбор голосом / текстом</li>
+          </ul>
+          <ul data-i18n="en">
+            <li>Map of primary structural bottlenecks</li>
+            <li>Prioritized fix list (what to fix first)</li>
+            <li>30-minute walkthrough call or write-up</li>
+          </ul>
+        </article>
+
+        <article class="price-card">
+          <span class="price-meta" data-i18n="ru">Полный аудит · 3–5 дней</span>
+          <span class="price-meta" data-i18n="en">Full audit · 3–5 days</span>
+          <h3 data-i18n="ru">Сквозной аудит архитектуры</h3>
+          <h3 data-i18n="en">Full backend architecture audit</h3>
+          <div class="price-tag" data-i18n="ru">от 35 000 ₽</div>
+          <div class="price-tag" data-i18n="en">from $450</div>
+          <p data-i18n="ru">Для растущего продукта с несколькими модулями, очередями, БД и ИИ-слоем.</p>
+          <p data-i18n="en">For a growing backend with multiple modules, queues, DB state, and AI layers.</p>
+          <ul data-i18n="ru">
+            <li>Полный риск-регистр (P0 / P1 / P2) со ссылками на файлы</li>
+            <li>Схема автотестов-замков для CI</li>
+            <li>Пошаговый roadmap стабилизации + 60-мин разбор с командой</li>
+          </ul>
+          <ul data-i18n="en">
+            <li>Full prioritized risk register (P0 / P1 / P2) with file refs</li>
+            <li>CI architectural lock test blueprint</li>
+            <li>Step-by-step stabilization roadmap + 60-min team session</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="actions">
+        <a class="btn primary" href="https://t.me/afasv" data-i18n="ru">Обсудить объём и задачу в Telegram (@afasv)</a>
+        <a class="btn primary" href="https://t.me/afasv" data-i18n="en">Discuss scope on Telegram (@afasv)</a>
+        <a class="btn" href="https://github.com/s-afanasiev/core36" data-i18n="ru">Посмотреть пример моего кода (core36)</a>
+        <a class="btn" href="https://github.com/s-afanasiev/core36" data-i18n="en">Inspect my own codebase (core36)</a>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Sergey Afanasiev</span>
+      <span>
+        <a href="index.html" data-i18n="ru">← На главную</a>
+        <a href="index.html" data-i18n="en">← Back to portfolio</a> ·
+        <a href="https://t.me/afasv">Telegram @afasv</a> ·
+        <a href="https://github.com/s-afanasiev/core36">core36</a>
+      </span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const btnRu = document.getElementById("btn-ru");
+      const btnEn = document.getElementById("btn-en");
+      const titles = {
+        ru: "Архитектурный аудит AI-сгенерированных систем · Сергей Афанасьев",
+        en: "Architecture Audit for AI-Generated Systems · Sergey Afanasiev"
+      };
+
+      function setLang(lang) {
+        const l = lang === "en" ? "en" : "ru";
+        root.setAttribute("data-lang", l);
+        root.setAttribute("lang", l);
+        document.title = titles[l];
+        btnRu.classList.toggle("active", l === "ru");
+        btnEn.classList.toggle("active", l === "en");
+        try { localStorage.setItem("portfolio_lang", l); } catch (_) {}
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = params.get("lang");
+      let saved = null;
+      try { saved = localStorage.getItem("portfolio_lang"); } catch (_) {}
+      const initial = urlLang === "en" || urlLang === "ru"
+        ? urlLang
+        : (saved === "en" || saved === "ru" ? saved : "ru");
+      setLang(initial);
+
+      btnRu.addEventListener("click", function () { setLang("ru"); });
+      btnEn.addEventListener("click", function () { setLang("en"); });
+    })();
+  </script>
+</body>
+</html>
