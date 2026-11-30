@@ -5,53 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Архитектурный аудит AI-сгенерированных систем · Сергей Афанасьев</title>
   <meta name="description" content="Независимый архитектурный аудит бэкенда, написанного с ИИ или в спешке: границы модулей, состояния, честность тестов и автоматические замки. Бесплатная проба: код-оглавление за 24 часа." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14v8h10v12H4z' fill='%23ff8a1f'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14v8h10v12H4z' fill='%23b5791b'/%3E%3C/svg%3E" />
   <style>
-    :root {
-      --bg: #0f1216;
-      --surface: #171b21;
-      --surface-2: #1d232b;
-      --code-bg: #11151b;
-      --border: #262d36;
-      --text: #e8ebf0;
-      --muted: #9aa3b0;
-      --accent: #ff8a1f;
-      --good: #34d399;
-      --bad: #f87171;
-      --chip: #212731;
-      --syn-kw: #c084fc;
-      --syn-fn: #60a5fa;
-      --syn-ty: #fbbf24;
-      --syn-st: #34d399;
-      --syn-cm: #6b7280;
-      color-scheme: dark;
+    /* Brakshun mineral palette: Light by default (cool slate slope + warm bronze ochre + deep plum-slate) */
+    :root,
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --surface: #fafbfd;
+      --surface-2: #f2f5f9;
+      --code-bg: #e8eef4;
+      --border: #d2dbe5;
+      --text: #1c1a24;
+      --muted: #4d5a68;
+      --accent: #9c6612;
+      --accent-hover: #7f510c;
+      --on-accent: #ffffff;
+      --secondary: #3b698a;
+      --good: #3d6b2c;
+      --bad: #a63a35;
+      --chip: #e4ebf2;
+      --syn-kw: #6b3fa0;
+      --syn-fn: #2b5d82;
+      --syn-ty: #9c6612;
+      --syn-st: #3d6b2c;
+      --syn-cm: #697785;
+      --glow-left: rgba(59, 105, 138, 0.09);
+      --glow-right: rgba(156, 102, 18, 0.08);
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f5f6f8;
-        --surface: #ffffff;
-        --surface-2: #f8f9fb;
-        --code-bg: #f1f3f6;
-        --border: #e2e5ea;
-        --text: #171a1f;
-        --muted: #5f6672;
-        --accent: #d9650a;
-        --good: #059669;
-        --bad: #dc2626;
-        --chip: #eef0f3;
-        --syn-kw: #7c3aed;
-        --syn-fn: #2563eb;
-        --syn-ty: #b45309;
-        --syn-st: #047857;
-        --syn-cm: #6b7280;
-        color-scheme: light;
-      }
+    html[data-theme="dark"] {
+      --bg: #131217;
+      --surface: #1b1922;
+      --surface-2: #23202c;
+      --code-bg: #15131b;
+      --border: #332e40;
+      --text: #eae6ef;
+      --muted: #9da4b3;
+      --accent: #dca03c;
+      --accent-hover: #ebb457;
+      --on-accent: #131217;
+      --secondary: #8cb0cc;
+      --good: #8db86b;
+      --bad: #d9736c;
+      --chip: #272332;
+      --syn-kw: #c09ae8;
+      --syn-fn: #8cb0cc;
+      --syn-ty: #dca03c;
+      --syn-st: #8db86b;
+      --syn-cm: #777b8a;
+      --glow-left: rgba(140, 176, 204, 0.07);
+      --glow-right: rgba(220, 160, 60, 0.08);
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px 320px at 12% 0%, var(--glow-left), transparent 70%),
+        radial-gradient(640px 320px at 88% 4%, var(--glow-right), transparent 70%);
+      background-repeat: no-repeat;
       color: var(--text);
       font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -99,7 +113,21 @@
       border-radius: 999px;
       cursor: pointer;
     }
-    .lang-toggle button.active { background: var(--accent); color: #111; }
+    .lang-toggle button.active { background: var(--accent); color: var(--on-accent); }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
     /* Hero */
     header.hero { margin-bottom: 48px; }
@@ -132,7 +160,8 @@
       font-size: 14px;
       text-decoration: none;
     }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn:hover { border-color: var(--accent); }
 
     /* Sections */
@@ -329,17 +358,20 @@
         <div class="nav-links">
           <a href="index.html" data-i18n="ru">Портфолио</a>
           <a href="index.html" data-i18n="en">Portfolio</a>
-          <a href="#before-after" data-i18n="ru">До / После кода</a>
-          <a href="#before-after" data-i18n="en">Before / After Code</a>
-          <a href="#sample-report" data-i18n="ru">Пример отчёта</a>
-          <a href="#sample-report" data-i18n="en">Sample Report</a>
-          <a href="#pricing" data-i18n="ru">Форматы и цены</a>
-          <a href="#pricing" data-i18n="en">Formats &amp; Pricing</a>
+          <a href="#before-after" data-i18n="ru">До / После</a>
+          <a href="#before-after" data-i18n="en">Before / After</a>
+          <a href="#sample-report" data-i18n="ru">Отчёт</a>
+          <a href="#sample-report" data-i18n="en">Report</a>
+          <a href="#research" data-i18n="ru">Исследования</a>
+          <a href="#research" data-i18n="en">Research</a>
+          <a href="#pricing" data-i18n="ru">Цены</a>
+          <a href="#pricing" data-i18n="en">Pricing</a>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language">
           <button type="button" id="btn-ru" class="active">RU</button>
           <button type="button" id="btn-en">EN</button>
         </div>
+        <button type="button" id="btn-theme" class="theme-btn" title="Переключить тему / Toggle theme" aria-label="Toggle theme">🌙</button>
       </div>
     </nav>
 
@@ -598,6 +630,54 @@ ALLOWED_FROM = <span class="fn">frozenset</span>({<span class="ty">State</span>.
       </div>
     </section>
 
+    <!-- RESEARCH & SYSTEMS ANALYSIS -->
+    <section id="research">
+      <div class="section-head">
+        <h2 class="section-title" data-i18n="ru">Системные исследования: классы ПО, домены и иерархии</h2>
+        <h2 class="section-title" data-i18n="en">Systems Research: Software Classes, Domains &amp; Taxonomies</h2>
+        <p class="section-sub" data-i18n="ru">Помимо аудита кода я системно исследую классы программ, предметные области и сложные иерархии — чтобы архитектурные решения опирались на факты и сравнительные матрицы, а не на интуицию. Такие предпроектные исследования тоже можно заказать отдельно.</p>
+        <p class="section-sub" data-i18n="en">Beyond code audits, I conduct structured research across software classes, domain models, and complex taxonomies so architectural decisions rest on comparative evidence rather than guesswork. Available as standalone pre-build research.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="box">
+          <span class="kicker" data-i18n="ru">Классы ПО и турниры аналогов</span>
+          <span class="kicker" data-i18n="en">Software Classes &amp; Analog Tournaments</span>
+          <h3 data-i18n="ru">Сравнение архитектурных семейств и стеков</h3>
+          <h3 data-i18n="en">Comparative analysis of system families &amp; stacks</h3>
+          <p data-i18n="ru">Попарный разбор 6 классов корпоративных систем (ActionWorkflow, СЭД, трекеры, BPM/CMMN, ERP/MES, RAG-платформы), сравнение клиентских 3D-движков, стандартов HTTP API, headless-инструментов и микро-SaaS архитектур — с чётким ответом «что писать самим, а что брать готовым».</p>
+          <p data-i18n="en">Head-to-head comparison of 6 enterprise software classes (ActionWorkflow, ECM, issue trackers, BPM/CMMN, ERP/MES, RAG platforms), 3D engines, HTTP API styleguides, and headless automation stacks — answering what to build vs. buy.</p>
+        </div>
+
+        <div class="box">
+          <span class="kicker" data-i18n="ru">Межотраслевые модели событий</span>
+          <span class="kicker" data-i18n="en">Cross-Domain Event Modeling</span>
+          <h3 data-i18n="ru">Перенос проверенных паттернов из зрелых индустрий</h3>
+          <h3 data-i18n="en">Transferring proven mechanics from mature domains</h3>
+          <p data-i18n="ru">Исследование семи областей со сложными цепочками событий: производство (ISA-95 / ISA-18.2), ИТ-инциденты (ITIL), управление делами (CMMN), авиация (IATA), медицина (NHS/FHIR), спорт (IFAB/VAR) и дискретно-событийная симуляция (SimPy / Time Warp).</p>
+          <p data-i18n="en">Synthesis across seven high-reliability domains: manufacturing (ISA-95 / ISA-18.2), IT incidents (ITIL), case management (CMMN), aviation (IATA), healthcare (NHS/FHIR), sports officiating (IFAB/VAR), and discrete-event simulation.</p>
+        </div>
+
+        <div class="box">
+          <span class="kicker" data-i18n="ru">Инженерная онтология и канон ООП</span>
+          <span class="kicker" data-i18n="en">Engineering Ontology &amp; OOP Canon</span>
+          <h3 data-i18n="ru">Принципы живых структур и «оглавления» систем</h3>
+          <h3 data-i18n="en">Living structures &amp; "table-of-contents" design</h3>
+          <p data-i18n="ru">Проекция теории живых структур Кристофера Александра (<em>The Nature of Order</em>) на принципы ООП, формализация порядка производных при разработке с ИИ, а также прикладные шпаргалки (например, инженерия цветовых систем UI по OKLCH, Radix и WCAG).</p>
+          <p data-i18n="en">Mapping Christopher Alexander's <em>The Nature of Order</em> onto OOP architecture principles, formalizing orders of derivatives in AI-assisted engineering, plus practical engineering playbooks (e.g., OKLCH / Radix / WCAG UI color systems).</p>
+        </div>
+
+        <div class="box">
+          <span class="kicker" data-i18n="ru">Экономика и отраслевой скоринг IT</span>
+          <span class="kicker" data-i18n="en">Systems Economics &amp; IT Product Scoring</span>
+          <h3 data-i18n="ru">Драйверы силы экономики и роль классов ПО</h3>
+          <h3 data-i18n="en">Macroeconomic drivers &amp; software impact scoring</h3>
+          <p data-i18n="ru">Многоуровневое аналитическое исследование: от макрофакторов (TFP, институты, экономическая сложность, межотраслевой баланс) и тактических рычагов предприятий до скоринга классов IT-продуктов по их реальному вкладу в производительность отраслей — с паспортами рядов данных и проверкой источников.</p>
+          <p data-i18n="en">Multi-horizon analytical research linking macro drivers (TFP, institutions, economic complexity, input-output balances) and enterprise levers to a scoring matrix of software classes by real productivity impact — backed by data passports and explicit source verification.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- FREE TRIAL LEAD MAGNET -->
     <section id="free-trial">
       <div class="trial-box">
@@ -782,6 +862,21 @@ ALLOWED_FROM = <span class="fn">frozenset</span>({<span class="ty">State</span>.
 
       btnRu.addEventListener("click", function () { setLang("ru"); });
       btnEn.addEventListener("click", function () { setLang("en"); });
+
+      // Theme toggle (light by default)
+      const btnTheme = document.getElementById("btn-theme");
+      function setTheme(theme) {
+        const t = theme === "dark" ? "dark" : "light";
+        root.setAttribute("data-theme", t);
+        btnTheme.textContent = t === "dark" ? "☀️" : "🌙";
+        try { localStorage.setItem("portfolio_theme", t); } catch (_) {}
+      }
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem("portfolio_theme"); } catch (_) {}
+      setTheme(savedTheme === "dark" ? "dark" : "light");
+      btnTheme.addEventListener("click", function () {
+        setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
     })();
   </script>
 </body>
