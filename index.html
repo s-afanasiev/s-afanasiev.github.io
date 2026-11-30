@@ -5,37 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Сергей Афанасьев · Backend &amp; AI Systems Architect</title>
   <meta name="description" content="Senior Backend Engineer & System Architect. Distributed services, state-machine workflows, AI/RAG pipelines with Human-in-the-Loop, and audits of AI-generated systems." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14v8h10v12H4z' fill='%23ff8a1f'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 6h14v8h10v12H4z' fill='%23b5791b'/%3E%3C/svg%3E" />
   <style>
-    :root {
-      --bg: #0f1216;
-      --surface: #171b21;
-      --surface-2: #1d232b;
-      --border: #262d36;
-      --text: #e8ebf0;
-      --muted: #9aa3b0;
-      --accent: #ff8a1f;
-      --chip: #212731;
-      color-scheme: dark;
+    /* Brakshun mineral palette: Light by default (cool slate slope + warm bronze ochre + deep plum-slate) */
+    :root,
+    html[data-theme="light"] {
+      --bg: #eef2f6;
+      --surface: #fafbfd;
+      --surface-2: #f2f5f9;
+      --border: #d2dbe5;
+      --text: #1c1a24;
+      --muted: #4d5a68;
+      --accent: #9c6612;
+      --accent-hover: #7f510c;
+      --on-accent: #ffffff;
+      --secondary: #3b698a;
+      --chip: #e4ebf2;
+      --glow-left: rgba(59, 105, 138, 0.09);
+      --glow-right: rgba(156, 102, 18, 0.08);
+      color-scheme: light;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f5f6f8;
-        --surface: #ffffff;
-        --surface-2: #f8f9fb;
-        --border: #e2e5ea;
-        --text: #171a1f;
-        --muted: #5f6672;
-        --accent: #d9650a;
-        --chip: #eef0f3;
-        color-scheme: light;
-      }
+    html[data-theme="dark"] {
+      --bg: #131217;
+      --surface: #1b1922;
+      --surface-2: #23202c;
+      --border: #332e40;
+      --text: #eae6ef;
+      --muted: #9da4b3;
+      --accent: #dca03c;
+      --accent-hover: #ebb457;
+      --on-accent: #131217;
+      --secondary: #8cb0cc;
+      --chip: #272332;
+      --glow-left: rgba(140, 176, 204, 0.07);
+      --glow-right: rgba(220, 160, 60, 0.08);
+      color-scheme: dark;
     }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: var(--bg);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(640px 320px at 12% 0%, var(--glow-left), transparent 70%),
+        radial-gradient(640px 320px at 88% 4%, var(--glow-right), transparent 70%);
+      background-repeat: no-repeat;
       color: var(--text);
       font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     }
@@ -100,8 +114,22 @@
     }
     .lang-toggle button.active {
       background: var(--accent);
-      color: #111;
+      color: var(--on-accent);
     }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--accent); }
 
     /* Hero */
     header.hero { margin-bottom: 52px; }
@@ -153,7 +181,8 @@
       font-size: 14px;
       text-decoration: none;
     }
-    .btn.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .btn:hover { border-color: var(--accent); }
 
     /* Sections */
@@ -306,7 +335,8 @@
       font-size: 13px;
       text-decoration: none;
     }
-    .links a.primary { background: var(--accent); border-color: var(--accent); color: #111; }
+    .links a.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .links a.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .links a:hover { border-color: var(--accent); }
 
     /* Collapsible playables */
@@ -371,6 +401,7 @@
           <button type="button" id="btn-ru" class="active">RU</button>
           <button type="button" id="btn-en">EN</button>
         </div>
+        <button type="button" id="btn-theme" class="theme-btn" title="Переключить тему / Toggle theme" aria-label="Toggle theme">🌙</button>
       </div>
     </nav>
 
@@ -577,8 +608,8 @@
       <div class="canon-box">
         <h3 data-i18n="ru">Канон инженерии вокруг ИИ</h3>
         <h3 data-i18n="en">Engineering Discipline Around AI</h3>
-        <p data-i18n="ru">ИИ удешевил написание черновика, но поднял цену ошибки в архитектуре. Вместо «нагенерировать и надеяться» я работаю через выверенный канон принципов: сначала спецификация, границы модулей и инварианты — потом генерация и автоматические замки, которые не дают коду разъехаться с моделью.</p>
-        <p data-i18n="en">AI made drafting cheap, but architectural mistakes got more expensive. Instead of "generate and hope", I apply a strict engineering canon: explicit specifications, module boundaries, and invariants first — then code generation locked down by automated tests.</p>
+        <p data-i18n="ru">ИИ удешевил написание черновика, но поднял цену ошибки в архитектуре. Вместо «нагенерировать и надеяться» я опираюсь на выверенный канон принципов и глубокие предпроектные исследования (классы ПО, межотраслевые модели, экономика систем — <a href="audit.html#research" style="color: var(--accent); font-weight: 600;">подробнее</a>): сначала спецификация, границы и инварианты — потом генерация и автоматические замки.</p>
+        <p data-i18n="en">AI made drafting cheap, but architectural mistakes got more expensive. Instead of "generate and hope", I combine a strict engineering canon with deep cross-domain research (software classes, domain models, systems economics — <a href="audit.html#research" style="color: var(--accent); font-weight: 600;">see examples</a>): explicit specs, boundaries, and invariants first — then code generation locked down by CI tests.</p>
         <div class="canon-steps">
           <span data-i18n="ru">1. Спецификация и инварианты</span>
           <span data-i18n="en">1. Spec &amp; invariants</span>
@@ -771,6 +802,21 @@
 
       btnRu.addEventListener("click", function () { setLang("ru"); });
       btnEn.addEventListener("click", function () { setLang("en"); });
+
+      // Theme toggle (light by default)
+      const btnTheme = document.getElementById("btn-theme");
+      function setTheme(theme) {
+        const t = theme === "dark" ? "dark" : "light";
+        root.setAttribute("data-theme", t);
+        btnTheme.textContent = t === "dark" ? "☀️" : "🌙";
+        try { localStorage.setItem("portfolio_theme", t); } catch (_) {}
+      }
+      let savedTheme = null;
+      try { savedTheme = localStorage.getItem("portfolio_theme"); } catch (_) {}
+      setTheme(savedTheme === "dark" ? "dark" : "light");
+      btnTheme.addEventListener("click", function () {
+        setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
     })();
   </script>
 </body>
