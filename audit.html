@@ -19,6 +19,11 @@
       --good: #34d399;
       --bad: #f87171;
       --chip: #212731;
+      --syn-kw: #c084fc;
+      --syn-fn: #60a5fa;
+      --syn-ty: #fbbf24;
+      --syn-st: #34d399;
+      --syn-cm: #6b7280;
       color-scheme: dark;
     }
     @media (prefers-color-scheme: light) {
@@ -34,6 +39,11 @@
         --good: #059669;
         --bad: #dc2626;
         --chip: #eef0f3;
+        --syn-kw: #7c3aed;
+        --syn-fn: #2563eb;
+        --syn-ty: #b45309;
+        --syn-st: #047857;
+        --syn-cm: #6b7280;
         color-scheme: light;
       }
     }
@@ -197,6 +207,11 @@
       font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       color: var(--text);
     }
+    pre .kw { color: var(--syn-kw); font-weight: 600; }
+    pre .fn { color: var(--syn-fn); }
+    pre .ty { color: var(--syn-ty); }
+    pre .st { color: var(--syn-st); }
+    pre .cm { color: var(--syn-cm); font-style: italic; }
     .code-notes {
       padding: 14px 18px;
       border-top: 1px solid var(--border);
@@ -402,44 +417,44 @@
             <span class="pill bad" data-i18n="ru">Работает, но страшно менять</span>
             <span class="pill bad" data-i18n="en">Works, but fragile to change</span>
           </div>
-<pre><code>async def cancel_order(order_id, user_id, reason, db, tg_bot):
-    order = await db.fetchrow(
-        "SELECT * FROM orders WHERE id=$1", order_id
+<pre><code><span class="kw">async def</span> <span class="fn">cancel_order</span>(order_id, user_id, reason, db, tg_bot):
+    order = <span class="kw">await</span> db.<span class="fn">fetchrow</span>(
+        <span class="st">"SELECT * FROM orders WHERE id=$1"</span>, order_id
     )
-    if not order:
-        return {"ok": False, "error": "not found"}
+    <span class="kw">if not</span> order:
+        <span class="kw">return</span> {<span class="st">"ok"</span>: <span class="kw">False</span>, <span class="st">"error"</span>: <span class="st">"not found"</span>}
 
-    user = await db.fetchrow(
-        "SELECT * FROM users WHERE id=$1", user_id
+    user = <span class="kw">await</span> db.<span class="fn">fetchrow</span>(
+        <span class="st">"SELECT * FROM users WHERE id=$1"</span>, user_id
     )
-    if user["role"] != "manager" and order["owner_id"] != user_id:
-        return {"ok": False, "error": "forbidden"}
+    <span class="kw">if</span> user[<span class="st">"role"</span>] != <span class="st">"manager"</span> <span class="kw">and</span> order[<span class="st">"owner_id"</span>] != user_id:
+        <span class="kw">return</span> {<span class="st">"ok"</span>: <span class="kw">False</span>, <span class="st">"error"</span>: <span class="st">"forbidden"</span>}
 
-    if order["status"] in ("shipped", "cancelled"):
-        return {"ok": False, "error": "cannot cancel"}
+    <span class="kw">if</span> order[<span class="st">"status"</span>] <span class="kw">in</span> (<span class="st">"shipped"</span>, <span class="st">"cancelled"</span>):
+        <span class="kw">return</span> {<span class="st">"ok"</span>: <span class="kw">False</span>, <span class="st">"error"</span>: <span class="st">"cannot cancel"</span>}
 
-    if order["status"] == "in_production" and not reason:
-        return {"ok": False, "error": "reason required"}
+    <span class="kw">if</span> order[<span class="st">"status"</span>] == <span class="st">"in_production"</span> <span class="kw">and not</span> reason:
+        <span class="kw">return</span> {<span class="st">"ok"</span>: <span class="kw">False</span>, <span class="st">"error"</span>: <span class="st">"reason required"</span>}
 
-    # Прямая правка статуса в БД без проверки инвариантов
-    await db.execute(
-        "UPDATE orders SET status='cancelled', reason=$1 WHERE id=$2",
+    <span class="cm"># Прямая правка статуса в БД без проверки инвариантов</span>
+    <span class="kw">await</span> db.<span class="fn">execute</span>(
+        <span class="st">"UPDATE orders SET status='cancelled', reason=$1 WHERE id=$2"</span>,
         reason, order_id,
     )
-    await db.execute(
-        "INSERT INTO audit(order_id, text) VALUES($1, $2)",
-        order_id, f"cancelled by {user_id}",
+    <span class="kw">await</span> db.<span class="fn">execute</span>(
+        <span class="st">"INSERT INTO audit(order_id, text) VALUES($1, $2)"</span>,
+        order_id, <span class="st">f"cancelled by {user_id}"</span>,
     )
 
-    # Побочный эффект прямо внутри бизнес-функции
-    try:
-        await tg_bot.send_message(
-            order["client_chat_id"], f"Заказ #{order_id} отменён"
+    <span class="cm"># Побочный эффект прямо внутри бизнес-функции</span>
+    <span class="kw">try</span>:
+        <span class="kw">await</span> tg_bot.<span class="fn">send_message</span>(
+            order[<span class="st">"client_chat_id"</span>], <span class="st">f"Заказ #{order_id} отменён"</span>
         )
-    except Exception:
-        pass  # ошибка доставки потеряна навсегда
+    <span class="kw">except</span> <span class="ty">Exception</span>:
+        <span class="kw">pass</span>  <span class="cm"># ошибка доставки потеряна навсегда</span>
 
-    return {"ok": True}</code></pre>
+    <span class="kw">return</span> {<span class="st">"ok"</span>: <span class="kw">True</span>}</code></pre>
           <div class="code-notes">
             <strong data-i18n="ru">Где здесь скрытые мины:</strong>
             <strong data-i18n="en">Hidden landmines:</strong>
@@ -464,32 +479,32 @@
             <span class="pill good" data-i18n="ru">Явные границы и замки</span>
             <span class="pill good" data-i18n="en">Clear boundaries &amp; locks</span>
           </div>
-<pre><code># 1. Верхний уровень — оглавление сценария (6 строк, без SQL и Telegram)
-def cancel_order(cmd: CancelCmd, store: OrderDoor) -&gt; Outcome:
-    order = store.load(cmd.order_id)
-    decision = transition(order, cmd)            # чистая таблица переходов
-    if isinstance(decision, Refused):
-        return decision
-    check_invariants(decision.after)             # замок инвариантов до записи
-    return store.commit_with_outbox(             # атомарно: версия + outbox
+<pre><code><span class="cm"># 1. Верхний уровень — оглавление сценария (6 строк, без SQL и Telegram)</span>
+<span class="kw">def</span> <span class="fn">cancel_order</span>(cmd: <span class="ty">CancelCmd</span>, store: <span class="ty">OrderDoor</span>) -&gt; <span class="ty">Outcome</span>:
+    order = store.<span class="fn">load</span>(cmd.order_id)
+    decision = <span class="fn">transition</span>(order, cmd)            <span class="cm"># чистая таблица переходов</span>
+    <span class="kw">if</span> <span class="fn">isinstance</span>(decision, <span class="ty">Refused</span>):
+        <span class="kw">return</span> decision
+    <span class="fn">check_invariants</span>(decision.after)             <span class="cm"># замок инвариантов до записи</span>
+    <span class="kw">return</span> store.<span class="fn">commit_with_outbox</span>(             <span class="cm"># атомарно: версия + outbox</span>
         decision.event, decision.after, decision.notice
     )
 
-# 2. Правила — чистая функция без I/O (гоняется 1000+ тестами за 0.1 с)
-ALLOWED_FROM = frozenset({State.DRAFT, State.IN_PRODUCTION})
+<span class="cm"># 2. Правила — чистая функция без I/O (гоняется 1000+ тестами за 0.1 с)</span>
+ALLOWED_FROM = <span class="fn">frozenset</span>({<span class="ty">State</span>.DRAFT, <span class="ty">State</span>.IN_PRODUCTION})
 
-def transition(order: Order, cmd: CancelCmd) -&gt; Applied | Refused:
-    if not can_cancel(cmd.actor, order):
-        return Refused("forbidden")
-    if order.state not in ALLOWED_FROM:
-        return Refused("invalid_state")
-    if order.state is State.IN_PRODUCTION and not cmd.reason:
-        return Refused("reason_required")
+<span class="kw">def</span> <span class="fn">transition</span>(order: <span class="ty">Order</span>, cmd: <span class="ty">CancelCmd</span>) -&gt; <span class="ty">Applied</span> | <span class="ty">Refused</span>:
+    <span class="kw">if not</span> <span class="fn">can_cancel</span>(cmd.actor, order):
+        <span class="kw">return</span> <span class="ty">Refused</span>(<span class="st">"forbidden"</span>)
+    <span class="kw">if</span> order.state <span class="kw">not in</span> ALLOWED_FROM:
+        <span class="kw">return</span> <span class="ty">Refused</span>(<span class="st">"invalid_state"</span>)
+    <span class="kw">if</span> order.state <span class="kw">is</span> <span class="ty">State</span>.IN_PRODUCTION <span class="kw">and not</span> cmd.reason:
+        <span class="kw">return</span> <span class="ty">Refused</span>(<span class="st">"reason_required"</span>)
 
-    after = replace(order, state=State.CANCELLED, reason=cmd.reason)
-    event = Event("order_cancelled", actor=cmd.actor, reason=cmd.reason)
-    notice = Notice(to=order.client_id, template="order_cancelled")
-    return Applied(event=event, after=after, notice=notice)</code></pre>
+    after = <span class="fn">replace</span>(order, state=<span class="ty">State</span>.CANCELLED, reason=cmd.reason)
+    event = <span class="ty">Event</span>(<span class="st">"order_cancelled"</span>, actor=cmd.actor, reason=cmd.reason)
+    notice = <span class="ty">Notice</span>(to=order.client_id, template=<span class="st">"order_cancelled"</span>)
+    <span class="kw">return</span> <span class="ty">Applied</span>(event=event, after=after, notice=notice)</code></pre>
           <div class="code-notes">
             <strong data-i18n="ru">Что получает команда и бизнес:</strong>
             <strong data-i18n="en">What the team &amp; business gain:</strong>
