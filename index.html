@@ -471,8 +471,8 @@
           <a href="#cases" data-i18n="en">Case Studies</a>
           <a href="audit.html" data-i18n="ru">Аудит архитектуры</a>
           <a href="audit.html" data-i18n="en">Architecture Audit</a>
-          <a href="#other" data-i18n="ru">Другие проекты</a>
-          <a href="#other" data-i18n="en">Other Projects</a>
+          <a href="#graphics" data-i18n="ru">3D и игры</a>
+          <a href="#graphics" data-i18n="en">3D &amp; Games</a>
           <a href="https://t.me/afasv">Telegram</a>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language">
@@ -749,12 +749,13 @@
     </section>
 
     <!-- OTHER PROJECTS (3D & Interactive Graphics) -->
-    <section id="other">
+    <section id="graphics">
+      <span id="other"></span>
       <div class="section-head">
-        <h2 class="section-title" data-i18n="ru">Другие проекты: 3D и интерактивная графика</h2>
-        <h2 class="section-title" data-i18n="en">Other Projects: 3D &amp; Interactive Graphics</h2>
-        <p class="section-sub" data-i18n="ru">Инженерные пет-проекты на стыке вычислительной геометрии, WebGL и чистой архитектуры — всё работает прямо в браузере и покрыто тестами.</p>
-        <p class="section-sub" data-i18n="en">Engineering side projects at the intersection of computational geometry, WebGL, and clean architecture — runnable in the browser with automated tests.</p>
+        <h2 class="section-title" data-i18n="ru">3D, интерактивная графика и браузерные игры</h2>
+        <h2 class="section-title" data-i18n="en">3D, Interactive Graphics &amp; Browser Games</h2>
+        <p class="section-sub" data-i18n="ru">Инженерные проекты на three.js и PixiJS: вычислительная геометрия, WebGL-оптимизация и чистое игровое ядро без привязки к рендереру — всё запускается в браузере и покрыто тестами.</p>
+        <p class="section-sub" data-i18n="en">Engineering projects in three.js and PixiJS: computational geometry, WebGL optimization, and headless game cores decoupled from rendering — runnable in the browser with automated tests.</p>
       </div>
 
       <div class="projects">
@@ -784,62 +785,52 @@
             </div>
           </div>
         </article>
+
+        <article class="card">
+          <a class="shot" href="https://s-afanasiev.github.io/mech-arena-playable/"><img src="images/mech-arena.jpg" width="960" height="600" loading="lazy" alt="Mech Arena playable" /></a>
+          <div class="body">
+            <p class="kind">3D playable ad · three.js</p>
+            <h3>Mech Arena</h3>
+            <p data-i18n="ru">Один самодостаточный HTML (560 КБ) под Meta/Google/MRAID, 0 аллокаций в игровом цикле, <code>InstancedMesh</code>, 60 FPS при ≤ 46 draw calls, процедурные модели и WebAudio.</p>
+            <p data-i18n="en">Single self-contained HTML (560 KB) for Meta/Google/MRAID, zero frame-loop allocations, <code>InstancedMesh</code>, 60 FPS at ≤ 46 draw calls, procedural mechs &amp; WebAudio.</p>
+            <div class="tags"><span>three.js</span><span>WebGL</span><span>MRAID</span><span>performance</span></div>
+            <div class="links">
+              <a class="primary" href="https://s-afanasiev.github.io/mech-arena-playable/">Play demo</a>
+              <a href="https://github.com/s-afanasiev/mech-arena-playable">Source</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="shot" href="https://s-afanasiev.github.io/merge-guard-playable/"><img src="images/merge-guard.jpg" width="960" height="600" loading="lazy" alt="Merge Guard playable" /></a>
+          <div class="body">
+            <p class="kind">2D playable ad · PixiJS</p>
+            <h3>Merge Guard</h3>
+            <p data-i18n="ru">Векторная графика запечена в батчированные текстуры без внешних картинок; логика поля и слияний выделена в чистые тестируемые модули, стабильные 60 FPS.</p>
+            <p data-i18n="en">Vector art baked into batched textures with zero image files; board and merge rules isolated in pure tested modules, steady 60 FPS.</p>
+            <div class="tags"><span>PixiJS</span><span>drag &amp; drop</span><span>MRAID</span></div>
+            <div class="links">
+              <a class="primary" href="https://s-afanasiev.github.io/merge-guard-playable/">Play demo</a>
+              <a href="https://github.com/s-afanasiev/merge-guard-playable">Source</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <a class="shot" href="https://s-afanasiev.github.io/bastion-td-playable/"><img src="images/bastion.jpg" width="960" height="600" loading="lazy" alt="Bastion tower-defense playable" /></a>
+          <div class="body">
+            <p class="kind">2D playable ad · PixiJS · tower defense</p>
+            <h3>Bastion</h3>
+            <p data-i18n="ru">Игровое ядро без рендеринга (проверяется тестом на отсутствие Pixi/DOM в ядре), сущности с инвариантами, автопрохождение реального UI двумя скриптовыми игроками.</p>
+            <p data-i18n="en">Headless game core (enforced by a test grepping out Pixi/DOM), invariant-guarded entities, and automated playthroughs by two scripted players.</p>
+            <div class="tags"><span>PixiJS</span><span>architecture</span><span>MRAID</span></div>
+            <div class="links">
+              <a class="primary" href="https://s-afanasiev.github.io/bastion-td-playable/">Play demo</a>
+              <a href="https://github.com/s-afanasiev/bastion-td-playable">Source</a>
+            </div>
+          </div>
+        </article>
       </div>
-
-      <details class="archive-demos">
-        <summary>
-          <span data-i18n="ru">Интерактивные браузерные мини-игры и playable-прототипы (3 проекта · three.js / PixiJS)</span>
-          <span data-i18n="en">Interactive browser mini-games &amp; playable prototypes (3 projects · three.js / PixiJS)</span>
-          <span class="chevron" data-i18n="ru">Показать ▾</span>
-          <span class="chevron" data-i18n="en">Expand ▾</span>
-        </summary>
-        <div class="projects">
-          <article class="card">
-            <a class="shot" href="https://s-afanasiev.github.io/mech-arena-playable/"><img src="images/mech-arena.jpg" width="960" height="600" loading="lazy" alt="Mech Arena playable" /></a>
-            <div class="body">
-              <p class="kind">3D playable ad · three.js</p>
-              <h3>Mech Arena</h3>
-              <p data-i18n="ru">Один самодостаточный HTML (560 КБ) под Meta/Google/MRAID, 0 аллокаций в игровом цикле, <code>InstancedMesh</code>, 60 FPS при ≤ 46 draw calls, процедурные модели и WebAudio.</p>
-              <p data-i18n="en">Single self-contained HTML (560 KB) for Meta/Google/MRAID, zero frame-loop allocations, <code>InstancedMesh</code>, 60 FPS at ≤ 46 draw calls, procedural mechs &amp; WebAudio.</p>
-              <div class="tags"><span>three.js</span><span>WebGL</span><span>MRAID</span><span>performance</span></div>
-              <div class="links">
-                <a class="primary" href="https://s-afanasiev.github.io/mech-arena-playable/">Play demo</a>
-                <a href="https://github.com/s-afanasiev/mech-arena-playable">Source</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="card">
-            <a class="shot" href="https://s-afanasiev.github.io/merge-guard-playable/"><img src="images/merge-guard.jpg" width="960" height="600" loading="lazy" alt="Merge Guard playable" /></a>
-            <div class="body">
-              <p class="kind">2D playable ad · PixiJS</p>
-              <h3>Merge Guard</h3>
-              <p data-i18n="ru">Векторная графика запечена в батчированные текстуры без внешних картинок; логика поля и слияний выделена в чистые тестируемые модули, стабильные 60 FPS.</p>
-              <p data-i18n="en">Vector art baked into batched textures with zero image files; board and merge rules isolated in pure tested modules, steady 60 FPS.</p>
-              <div class="tags"><span>PixiJS</span><span>drag &amp; drop</span><span>MRAID</span></div>
-              <div class="links">
-                <a class="primary" href="https://s-afanasiev.github.io/merge-guard-playable/">Play demo</a>
-                <a href="https://github.com/s-afanasiev/merge-guard-playable">Source</a>
-              </div>
-            </div>
-          </article>
-
-          <article class="card">
-            <a class="shot" href="https://s-afanasiev.github.io/bastion-td-playable/"><img src="images/bastion.jpg" width="960" height="600" loading="lazy" alt="Bastion tower-defense playable" /></a>
-            <div class="body">
-              <p class="kind">2D playable ad · PixiJS · tower defense</p>
-              <h3>Bastion</h3>
-              <p data-i18n="ru">Игровое ядро без рендеринга (проверяется тестом на отсутствие Pixi/DOM в ядре), сущности с инвариантами, автопрохождение реального UI двумя скриптовыми игроками.</p>
-              <p data-i18n="en">Headless game core (enforced by a test grepping out Pixi/DOM), invariant-guarded entities, and automated playthroughs by two scripted players.</p>
-              <div class="tags"><span>PixiJS</span><span>architecture</span><span>MRAID</span></div>
-              <div class="links">
-                <a class="primary" href="https://s-afanasiev.github.io/bastion-td-playable/">Play demo</a>
-                <a href="https://github.com/s-afanasiev/bastion-td-playable">Source</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </details>
     </section>
 
     <footer>
