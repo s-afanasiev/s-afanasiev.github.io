@@ -570,7 +570,45 @@
           </div>
         </article>
 
-        <!-- CASE 2: Neuro Agent Factory -->
+        <!-- CASE 2: Influencer Gate -->
+        <article class="case-card">
+          <div class="case-meta">
+            <p class="kind" data-i18n="ru">Второй флагман · Open Source (GNU AGPL v3.0) · Node.js 20+ / PostgreSQL</p>
+            <p class="kind" data-i18n="en">Second Flagship · Open Source (GNU AGPL v3.0) · Node.js 20+ / PostgreSQL</p>
+            <span class="badge" data-i18n="ru">Open Source · готов к выкладке на VDS</span>
+            <span class="badge" data-i18n="en">Open Source · VDS-ready</span>
+          </div>
+          <h3>Influencer Gate — <span data-i18n="ru">поиск инфлюенсеров, воронка сделок и ИИ-переговоры</span><span data-i18n="en">influencer discovery, deal pipeline &amp; AI-assisted negotiations</span></h3>
+          <div class="prs">
+            <div class="prs-item">
+              <span class="prs-label" data-i18n="ru">Проблема</span>
+              <span class="prs-label" data-i18n="en">Problem</span>
+              <p data-i18n="ru">Работа с инфлюенсерами разваливается между таблицами и чатами: кандидаты теряются, переговоры в мессенджере завязаны на ручную рутину, а облачные связки зависят от Google Sheets и OAuth.</p>
+              <p data-i18n="en">Influencer outreach breaks across spreadsheets and chats: candidates fall through the cracks, messenger negotiations rely on manual copy-paste, and legacy setups lock into Google Sheets/OAuth.</p>
+            </div>
+            <div class="prs-item">
+              <span class="prs-label" data-i18n="ru">Решение</span>
+              <span class="prs-label" data-i18n="en">Solution</span>
+              <p data-i18n="ru">Система на <strong>Node.js 20+</strong> из трёх автономных территорий: <strong>Radar</strong> (пул обогащения <code>ResourcePool</code> и скоринг), <strong>Deals</strong> (единый жизненный цикл сделки с оптимистической блокировкой по <code>version</code>) и <strong>Envoy</strong> (черновики OpenAI-compatible LLM + согласование менеджером <code>AnswerDesk</code> + доставка в Telegram). Поверх — доменно-нейтральный каркас <code>frame/</code> с автогенерацией веб-витрины из <code>ActionSpec</code>.</p>
+              <p data-i18n="en">Built on <strong>Node.js 20+</strong> across three autonomous territories: <strong>Radar</strong> (bounded <code>ResourcePool</code> enrichment &amp; scoring), <strong>Deals</strong> (single-truth deal lifecycle with optimistic <code>version</code> locking), and <strong>Envoy</strong> (OpenAI-compatible LLM drafts + manager approval <code>AnswerDesk</code> + Telegram delivery). Backed by a domain-neutral <code>frame/</code> with auto-derived UI from <code>ActionSpec</code>.</p>
+            </div>
+            <div class="prs-item">
+              <span class="prs-label" data-i18n="ru">Свойство</span>
+              <span class="prs-label" data-i18n="en">Property</span>
+              <p data-i18n="ru"><strong>Language-agnostic доказательство канона на Node.js:</strong> все контрактные тесты-замки прогоняются локально без БД и ключей (<code>node --test</code>), а сам сервис штатно живёт на минимальном VDS (1 vCPU / 1 ГБ RAM, systemd или Docker Compose + Caddy).</p>
+              <p data-i18n="en"><strong>Language-agnostic proof of the canon in Node.js:</strong> all contract lock tests run locally without a DB or API keys (<code>node --test</code>), and production runs comfortably on a minimal 1 vCPU / 1 GB RAM VDS via systemd or Docker Compose + Caddy.</p>
+            </div>
+          </div>
+          <div class="tags">
+            <span>Node.js 20+</span><span>PostgreSQL</span><span>State Lifecycle</span><span>Optimistic Locking</span><span>OpenAI-compatible LLM</span><span>Human-in-the-Loop</span><span>Telegram</span><span>ActionSpec UI</span>
+          </div>
+          <div class="links">
+            <a class="primary" href="https://github.com/s-afanasiev/influencer-gate" data-i18n="ru">Код и документация на GitHub</a>
+            <a class="primary" href="https://github.com/s-afanasiev/influencer-gate" data-i18n="en">Code &amp; Docs on GitHub</a>
+          </div>
+        </article>
+
+        <!-- CASE 3: Neuro Agent Factory -->
         <article class="case-card">
           <div class="case-meta">
             <p class="kind" data-i18n="ru">Production AI · Multi-Agent &amp; RAG · Durable Execution</p>
@@ -603,7 +641,7 @@
           </div>
         </article>
 
-        <!-- CASE 3: Distributed Visual Testing Farm (anonymized commercial experience) -->
+        <!-- CASE 4: Distributed Visual Testing Farm (anonymized commercial experience) -->
         <article class="case-card">
           <div class="case-meta">
             <p class="kind" data-i18n="ru">Коммерческий опыт (обезличено) · Distributed Systems &amp; Media Pipelines</p>
@@ -636,41 +674,6 @@
             <span>Node.js / TypeScript</span><span>Distributed Systems</span><span>Pixel Stitching</span><span>FFmpeg / Sharp</span><span>Raw Sockets / TCP</span><span>Daemons</span>
           </div>
         </article>
-
-        <!--
-        ====================================================================
-        SLOT 4: Зарезервированный слот под 4-й ключевой кейс (раскомментировать при заполнении)
-        ====================================================================
-        <article class="case-card">
-          <div class="case-meta">
-            <p class="kind" data-i18n="ru">Категория · Стек</p>
-            <p class="kind" data-i18n="en">Category · Stack</p>
-            <span class="badge">Status</span>
-          </div>
-          <h3><span data-i18n="ru">Название 4-го кейса</span><span data-i18n="en">4th Case Study Title</span></h3>
-          <div class="prs">
-            <div class="prs-item">
-              <span class="prs-label" data-i18n="ru">Проблема</span>
-              <span class="prs-label" data-i18n="en">Problem</span>
-              <p data-i18n="ru">...</p>
-              <p data-i18n="en">...</p>
-            </div>
-            <div class="prs-item">
-              <span class="prs-label" data-i18n="ru">Решение</span>
-              <span class="prs-label" data-i18n="en">Solution</span>
-              <p data-i18n="ru">...</p>
-              <p data-i18n="en">...</p>
-            </div>
-            <div class="prs-item">
-              <span class="prs-label" data-i18n="ru">Свойство</span>
-              <span class="prs-label" data-i18n="en">Property</span>
-              <p data-i18n="ru">...</p>
-              <p data-i18n="en">...</p>
-            </div>
-          </div>
-          <div class="tags"><span>Tag 1</span><span>Tag 2</span></div>
-        </article>
-        -->
       </div>
     </section>
 
@@ -844,7 +847,8 @@
       <span>
         <a href="https://t.me/afasv">Telegram @afasv</a> ·
         <a href="https://github.com/s-afanasiev">github.com/s-afanasiev</a> ·
-        <a href="https://github.com/s-afanasiev/core36">core36</a>
+        <a href="https://github.com/s-afanasiev/core36">core36</a> ·
+        <a href="https://github.com/s-afanasiev/influencer-gate">influencer-gate</a>
       </span>
     </footer>
   </main>
